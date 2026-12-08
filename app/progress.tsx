@@ -91,6 +91,8 @@ export default async function Progress() {
     return null;
   }
 
+  console.log("debug:", donations[0].datePurchased);
+
   return (
     <div className="flex flex-col gap-2 bg-[rgb(106,129,99)]">
       <div className="flex flex-col gap-2">
