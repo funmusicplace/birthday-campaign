@@ -106,7 +106,7 @@ export default async function Progress() {
             id="progress"
             role="progressbar"
             style={{
-              width: `${Math.max(1, totalDonations / CAMPAIGN_GOAL) * 100}%`,
+              width: `${Math.min(1, totalDonations / CAMPAIGN_GOAL) * 100}%`,
             }}
           ></div>
         </div>
