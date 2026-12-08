@@ -7,7 +7,7 @@ import { formatCurrency } from "./utils";
 const ARTIST_ID = process.env.NEXT_PUBLIC_ARTIST_ID || "4";
 const CAMPAIGN_START_DATE =
   process.env.NEXT_PUBLIC_CAMPAIGN_START_DATE || "2026-11-01";
-const CAMPAIGN_CHALLENGE_DATE = "2026-12-07";
+const CAMPAIGN_CHALLENGE_DATE = "2026-12-08";
 const CAMPAIGN_GOAL = Number(process.env.NEXT_PUBLIC_CAMPAIGN_GOAL) || 100;
 
 interface SupporterDonation {
@@ -113,7 +113,6 @@ export default async function Progress() {
       </div>
       <ul className="flex flex-col divide-y divide-[rgba(0,0,0,.25)]">
         {donations.slice(0, 5).map((donation) => {
-console.log("debug:", donation)
           return (
             <li className="flex justify-between p-1" key={donation.id}>
               <span className="flex items-center gap-2">
