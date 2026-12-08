@@ -91,8 +91,6 @@ export default async function Progress() {
     return null;
   }
 
-  console.log("debug:", donations[0].datePurchased);
-
   return (
     <div className="flex flex-col gap-2 bg-[rgb(106,129,99)]">
       <div className="flex flex-col gap-2">
@@ -115,6 +113,7 @@ export default async function Progress() {
       </div>
       <ul className="flex flex-col divide-y divide-[rgba(0,0,0,.25)]">
         {donations.slice(0, 5).map((donation) => {
+console.log("debug:", donation)
           return (
             <li className="flex justify-between p-1" key={donation.id}>
               <span className="flex items-center gap-2">
