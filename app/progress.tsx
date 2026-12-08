@@ -7,6 +7,7 @@ import { formatCurrency } from "./utils";
 const ARTIST_ID = process.env.NEXT_PUBLIC_ARTIST_ID || "4";
 const CAMPAIGN_START_DATE =
   process.env.NEXT_PUBLIC_CAMPAIGN_START_DATE || "2026-11-01";
+const CAMPAIGN_CHALLENGE_DATE = "2026-12-07";
 const CAMPAIGN_GOAL = Number(process.env.NEXT_PUBLIC_CAMPAIGN_GOAL) || 100;
 
 interface SupporterDonation {
@@ -104,7 +105,9 @@ export default async function Progress() {
             className="h-full bg-black starting:w-0! transition-[width] ease-in-out duration-750 relative"
             id="progress"
             role="progressbar"
-            style={{ width: `${(totalDonations / CAMPAIGN_GOAL) * 100}%` }}
+            style={{
+              width: `${Math.max(1, totalDonations / CAMPAIGN_GOAL) * 100}%`,
+            }}
           ></div>
         </div>
       </div>
@@ -112,9 +115,14 @@ export default async function Progress() {
         {donations.slice(0, 5).map((donation) => {
           return (
             <li className="flex justify-between p-1" key={donation.id}>
-              <span>
+              <span className="flex items-center gap-2">
                 Someone donated{" "}
                 {formatCurrency(donation.amount, donation.currency)}
+                {donation.datePurchased > CAMPAIGN_CHALLENGE_DATE && (
+                  <span className="bg-yellow rounded-sm px-1 py-0.5 text-foreground font-bold text-sm">
+                    +$100
+                  </span>
+                )}
               </span>
               <span>{formatTimeAgo(donation.datePurchased)}</span>
             </li>

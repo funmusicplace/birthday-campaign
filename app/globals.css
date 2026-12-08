@@ -9,6 +9,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-mi-red: rgb(190, 52, 85);
+  --color-yellow: rgb(233, 206, 74);
 }
 
 @layer base {

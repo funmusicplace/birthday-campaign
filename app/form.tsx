@@ -209,115 +209,129 @@ export default function Form({ className }: { className?: string }) {
   }
 
   return (
-    <form
-      className={`bg-white p-4 md:p-8 rounded-lg w-full flex flex-col gap-4 ${className || ""}`}
-      id="form"
-      onSubmit={handleSubmit}
-    >
-      <h2>Make a gift</h2>
-      <p>
-        If you can, an annual gift helps us plan ahead and keep the birds fed
-        year after year. You can cancel anytime.
-      </p>
-      <fieldset>
-        <legend className="text-sm font-bold">Select a donation type</legend>
-        <div className="mt-1 w-full grid grid-cols-2 gap-2">
-          <FieldRadio
-            checked={donationType === "annual"}
-            name="type"
-            onChange={() => setDonationType("annual")}
-            required
-            value="annual"
-          />
-          <FieldRadio
-            checked={donationType === "one-time"}
-            name="type"
-            onChange={() => setDonationType("one-time")}
-            required
-            value="one-time"
-          />
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="text-sm font-bold">Select or enter an amount</legend>
-        <div className="mt-1 w-full grid grid-cols-3 gap-2">
-          {defaultAmountsUsdCents.map((defaultAmount) => {
-            return (
-              <FieldRadio
-                checked={!isCustomMode && defaultAmount === amountUsdCents}
-                key={defaultAmount}
-                label={formatCurrency(defaultAmount)}
-                name="amount"
-                onChange={(event) => {
-                  setAmountUsdCents(Number(event.target.value));
-                  setIsCustomMode(false);
-                }}
-                required
-                value={defaultAmount}
-              />
-            );
-          })}
-          <input
-            aria-label={
-              customAmountUsdCents
-                ? formatCurrency(customAmountUsdCents)
-                : "Custom"
-            }
-            aria-description="Go to the next field to enter a custom amount."
-            checked={isCustomMode}
-            className="sr-only"
-            name="amount"
-            onChange={(event) => {
-              setIsCustomMode(true);
-            }}
-            required
-            type="radio"
-            value="custom"
-          />
-          <label className="group flex justify-center items-center p-2 h-full capitalize text-center bg-stone-100 hover:bg-stone-200 border-4 border-white rounded-md [:checked+&]:border-stone-800 [:checked+&]:font-bold cursor-text">
-            <span
-              className={
-                customAmountUsdCents ? "" : "hidden group-focus-within:inline"
-              }
-            >
-              $
-            </span>
-            <input
-              className="field-sizing-content min-w-[2px] max-w-full focus:outline-none text-center placeholder:text-black placeholder:font-normal"
-              onBlur={(event) => {
-                if (!event.target.value) {
-                  event.target.placeholder = "Custom";
-                }
-              }}
-              onChange={(event) => {
-                const cents = event.target.value
-                  ? Number(event.target.value) * 100
-                  : undefined;
-                setAmountUsdCents(cents);
-                setCustomAmountUsdCents(cents);
-                setIsCustomMode(true);
-              }}
-              onFocus={(event) => {
-                event.target.placeholder = "";
-                setIsCustomMode(true);
-
-                if (event.target.value) {
-                  setAmountUsdCents(Number(event.target.value) * 100);
-                }
-              }}
-              placeholder="Custom"
-              required={isCustomMode}
-              type="text"
-            />
-          </label>
-        </div>
-      </fieldset>
-      <button
-        className="p-2 rounded-md bg-mi-red hover:bg-black text-white"
-        type="submit"
+    <div className={className} id="form">
+      <div className={`bg-yellow p-4 md:p-8 rounded-lg w-full mbe-4`}>
+        <p>
+          Thanks to a generous "challenge grant" from one of our supporters in
+          honor of our 3rd birthday,{" "}
+          <strong>
+            each of the next 30 donations we receive will be worth an additional
+            $100 to Mirlo.
+          </strong>{" "}
+          Help us reach our goal!
+        </p>
+      </div>
+      <form
+        className={`bg-white p-4 md:p-8 rounded-lg w-full flex flex-col gap-4`}
+        onSubmit={handleSubmit}
       >
-        {didSubmit ? "Loading…" : "Continue to pay"}
-      </button>
-    </form>
+        <h2>Make a gift</h2>
+        <p>
+          If you can, an annual gift helps us plan ahead and keep the birds fed
+          year after year. You can cancel anytime.
+        </p>
+        <fieldset>
+          <legend className="text-sm font-bold">Select a donation type</legend>
+          <div className="mt-1 w-full grid grid-cols-2 gap-2">
+            <FieldRadio
+              checked={donationType === "annual"}
+              name="type"
+              onChange={() => setDonationType("annual")}
+              required
+              value="annual"
+            />
+            <FieldRadio
+              checked={donationType === "one-time"}
+              name="type"
+              onChange={() => setDonationType("one-time")}
+              required
+              value="one-time"
+            />
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="text-sm font-bold">
+            Select or enter an amount
+          </legend>
+          <div className="mt-1 w-full grid grid-cols-3 gap-2">
+            {defaultAmountsUsdCents.map((defaultAmount) => {
+              return (
+                <FieldRadio
+                  checked={!isCustomMode && defaultAmount === amountUsdCents}
+                  key={defaultAmount}
+                  label={formatCurrency(defaultAmount)}
+                  name="amount"
+                  onChange={(event) => {
+                    setAmountUsdCents(Number(event.target.value));
+                    setIsCustomMode(false);
+                  }}
+                  required
+                  value={defaultAmount}
+                />
+              );
+            })}
+            <input
+              aria-label={
+                customAmountUsdCents
+                  ? formatCurrency(customAmountUsdCents)
+                  : "Custom"
+              }
+              aria-description="Go to the next field to enter a custom amount."
+              checked={isCustomMode}
+              className="sr-only"
+              name="amount"
+              onChange={(event) => {
+                setIsCustomMode(true);
+              }}
+              required
+              type="radio"
+              value="custom"
+            />
+            <label className="group flex justify-center items-center p-2 h-full capitalize text-center bg-stone-100 hover:bg-stone-200 border-4 border-white rounded-md [:checked+&]:border-stone-800 [:checked+&]:font-bold cursor-text">
+              <span
+                className={
+                  customAmountUsdCents ? "" : "hidden group-focus-within:inline"
+                }
+              >
+                $
+              </span>
+              <input
+                className="field-sizing-content min-w-[2px] max-w-full focus:outline-none text-center placeholder:text-black placeholder:font-normal"
+                onBlur={(event) => {
+                  if (!event.target.value) {
+                    event.target.placeholder = "Custom";
+                  }
+                }}
+                onChange={(event) => {
+                  const cents = event.target.value
+                    ? Number(event.target.value) * 100
+                    : undefined;
+                  setAmountUsdCents(cents);
+                  setCustomAmountUsdCents(cents);
+                  setIsCustomMode(true);
+                }}
+                onFocus={(event) => {
+                  event.target.placeholder = "";
+                  setIsCustomMode(true);
+
+                  if (event.target.value) {
+                    setAmountUsdCents(Number(event.target.value) * 100);
+                  }
+                }}
+                placeholder="Custom"
+                required={isCustomMode}
+                type="text"
+              />
+            </label>
+          </div>
+        </fieldset>
+        <button
+          className="p-2 rounded-md bg-mi-red hover:bg-black text-white"
+          type="submit"
+        >
+          {didSubmit ? "Loading…" : "Continue to pay"}
+        </button>
+      </form>
+    </div>
   );
 }
