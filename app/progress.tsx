@@ -1,93 +1,17 @@
-import { connection } from "next/server";
+import { CAMPAIGN_CHALLENGE_DATE, CAMPAIGN_GOAL } from "./constants";
+import { type SupporterDonation } from "./page";
+import { formatCurrency, formatTimeAgo } from "./utils";
 
-import api from "./api";
-import { clearAccessToken, getAccessToken } from "./oauth";
-import { formatCurrency } from "./utils";
+export default function Progress({
+  donations,
+  showChallenge,
+}: {
+  donations?: SupporterDonation[];
+  showChallenge?: boolean;
+}) {
+  const totalDonations = donations?.length ?? 0;
 
-const ARTIST_ID = process.env.NEXT_PUBLIC_ARTIST_ID || "4";
-const CAMPAIGN_START_DATE =
-  process.env.NEXT_PUBLIC_CAMPAIGN_START_DATE || "2026-11-01";
-const CAMPAIGN_CHALLENGE_DATE = "2026-12-08";
-const CAMPAIGN_GOAL = Number(process.env.NEXT_PUBLIC_CAMPAIGN_GOAL) || 100;
-
-interface SupporterDonation {
-  id: string;
-  amount: number;
-  currency?: string;
-  datePurchased: string;
-  tips?: unknown[];
-  artistUserSubscriptionCharges?: unknown[];
-}
-
-const rtf = new Intl.RelativeTimeFormat("en", { numeric: "always" });
-
-const TIME_DIVISIONS: { amount: number; name: Intl.RelativeTimeFormatUnit }[] =
-  [
-    { amount: 60, name: "seconds" },
-    { amount: 60, name: "minutes" },
-    { amount: 24, name: "hours" },
-    { amount: 7, name: "days" },
-    { amount: 4.34524, name: "weeks" },
-    { amount: 12, name: "months" },
-    { amount: Number.POSITIVE_INFINITY, name: "years" },
-  ];
-
-function formatTimeAgo(dateString: string): string {
-  let duration = (new Date(dateString).getTime() - Date.now()) / 1000;
-
-  for (const division of TIME_DIVISIONS) {
-    if (Math.abs(duration) < division.amount) {
-      return rtf.format(Math.round(duration), division.name);
-    }
-    duration /= division.amount;
-  }
-
-  return dateString;
-}
-
-export default async function Progress() {
-  await connection();
-
-  const startDate = new Date(CAMPAIGN_START_DATE).getTime();
-  let donations: SupporterDonation[] = [];
-
-  try {
-    const accessToken = await getAccessToken();
-    const searchParams = new URLSearchParams({
-      artistIds: ARTIST_ID,
-      take: "500",
-    });
-    const response = await api.request<{ results: SupporterDonation[] }>(
-      `manage/sales?${searchParams.toString()}`,
-      {
-        cache: "no-store",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
-    );
-
-    donations = response.results
-      .filter(
-        (item) =>
-          new Date(item.datePurchased).getTime() >= startDate &&
-          ((item.tips && item.tips.length > 0) ||
-            (item.artistUserSubscriptionCharges &&
-              item.artistUserSubscriptionCharges.length > 0)),
-      )
-      .sort(
-        (a, b) =>
-          new Date(b.datePurchased).getTime() -
-          new Date(a.datePurchased).getTime(),
-      );
-  } catch (error) {
-    clearAccessToken();
-    console.error(error);
-  }
-
-  const totalDonations = donations.length;
-
-  if (totalDonations === 0) {
+  if (!donations || donations.length === 0) {
     return null;
   }
 
@@ -118,11 +42,12 @@ export default async function Progress() {
               <span className="flex items-center gap-2">
                 Someone donated{" "}
                 {formatCurrency(donation.amount, donation.currency)}
-                {donation.datePurchased > CAMPAIGN_CHALLENGE_DATE && (
-                  <span className="bg-yellow rounded-sm px-1 py-0.5 text-foreground font-bold text-sm">
-                    +$100
-                  </span>
-                )}
+                {showChallenge &&
+                  donation.datePurchased > CAMPAIGN_CHALLENGE_DATE && (
+                    <span className="bg-yellow rounded-sm px-1 py-0.5 text-foreground font-bold text-sm">
+                      +$100
+                    </span>
+                  )}
               </span>
               <span>{formatTimeAgo(donation.datePurchased)}</span>
             </li>
