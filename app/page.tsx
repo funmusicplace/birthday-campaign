@@ -16,7 +16,7 @@ import {
   CAMPAIGN_CHALLENGE_GOAL,
 } from "./constants";
 
-interface SupporterDonation {
+export interface SupporterDonation {
   id: string;
   amount: number;
   currency?: string;
